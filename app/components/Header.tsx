@@ -24,7 +24,14 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Logo */}
-        <a href="/" className="flex items-center gap-2 group">
+        <a href="/" className="flex items-center gap-3 group">
+          <img
+            src="/logo.png"
+            alt="Nida's Salon"
+            className={`transition-all duration-500 ${
+              scrolled ? "h-18" : "h-18"
+            }`}
+          />
           <div
             className={`transition-all duration-500 ${
               scrolled ? "text-stone-900" : "text-white"
