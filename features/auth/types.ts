@@ -4,6 +4,11 @@ export interface Admin {
   email: string;
   role: "ADMIN" | "owner";
   mfaEnabled: boolean;
+  /**
+   * Owner of the business (may open Income). Sessions from before the backend
+   * added it have no value: treat missing as false.
+   */
+  isOwner?: boolean;
   createdAt: string;
   updatedAt: string;
 }

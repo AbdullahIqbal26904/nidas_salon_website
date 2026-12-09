@@ -58,6 +58,14 @@ export const loadServiceCategories = makeLoader("categories", catalogService.ser
 export const loadDeals = makeLoader("deals", catalogService.deals);
 export const loadProducts = makeLoader("products", catalogService.retailProducts);
 
+/**
+ * Actions after which product stock may have changed. Orders dispatch
+ * productsInvalidated themselves; bookings with product lines change stock too.
+ * Matched by type so this slice doesn't import the bookings feature.
+ */
+const STOCK_CHANGING_TYPES = new Set(["bookingDraft/save/fulfilled", "bookings/update/fulfilled", "bookings/delete/fulfilled"]);
+export const isStockChangingAction = (action: { type: string }) => STOCK_CHANGING_TYPES.has(action.type);
+
 const loaders = { services: loadServices, categories: loadServiceCategories, deals: loadDeals, products: loadProducts };
 
 const catalogSlice = createSlice({
@@ -67,6 +75,21 @@ const catalogSlice = createSlice({
     /** Product stock changed (order created / updated / deleted). */
     productsInvalidated(state) {
       state.products.stale = true;
+    },
+    /** Deals were created / edited / deactivated: the pickers refetch on next use. */
+    dealsInvalidated(state) {
+      state.deals.stale = true;
+    },
+    /** Services changed: services and deals (which embed service names/prices) refetch. */
+    servicesInvalidated(state) {
+      state.services.stale = true;
+      state.deals.stale = true;
+    },
+    /** Categories changed: categories, services (embed their category) and deals refetch. */
+    categoriesInvalidated(state) {
+      state.categories.stale = true;
+      state.services.stale = true;
+      state.deals.stale = true;
     },
   },
   extraReducers: (builder) => {
@@ -86,10 +109,16 @@ const catalogSlice = createSlice({
           state[key].error = action.payload ?? { message: "Could not load the catalog." };
         });
     }
+    builder.addMatcher(
+      (action) => isStockChangingAction(action),
+      (state) => {
+        state.products.stale = true;
+      },
+    );
   },
 });
 
-export const { productsInvalidated } = catalogSlice.actions;
+export const { productsInvalidated, dealsInvalidated, servicesInvalidated, categoriesInvalidated } = catalogSlice.actions;
 export default catalogSlice.reducer;
 
 export const selectCatalog = (state: RootState) => state.catalog;

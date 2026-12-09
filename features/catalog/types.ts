@@ -48,19 +48,27 @@ export interface Deal {
 
 export type ProductType = "retail" | "consumable" | "equipment";
 
-/** No selling price here: the server prices products; show prices from the order preview. */
+/**
+ * There is no selling-price field. The POS charges `pos_unit_price`: the
+ * `unit_selling_price` of the latest manual "out" stock movement, else
+ * `cost_price`. Both price fields are null for non-retail products.
+ */
 export interface Product {
   id: string;
-  brand_id: string | null;
+  brand_id: string;
   name: string;
   sku: string;
   product_type: ProductType;
   description: string | null;
   cost_price: number;
+  /** Latest "out" movement price (retail); null = none yet, the POS charges cost price. */
+  last_selling_price: number | null;
+  /** What the POS charges (retail); null for non-retail. */
+  pos_unit_price: number | null;
+  /** Up to 3 decimals. */
   current_stock: number;
+  /** 0 = never "low". */
   reorder_level: number;
-  max_stock_level: number | null;
-  expiry_date: string | null;
   last_restocked_at: string | null;
   created_at: string;
   updated_at: string;

@@ -116,3 +116,18 @@ export function relativeTime(value: string | Date, now = new Date()): string {
   const text = minutes < 60 ? `${minutes} min` : hours < 24 ? `${hours}h` : `${days} ${days === 1 ? "day" : "days"}`;
   return diff >= 0 ? `in ${text}` : `${text} ago`;
 }
+
+/**
+ * ISO string in LOCAL time with the offset spelled out, e.g.
+ * "2026-12-01T00:00:00.000+05:00". Same instant as toISOString(), but readable
+ * in logs and explicit about which day the user meant.
+ */
+export function toOffsetIsoString(date: Date): string {
+  const pad = (n: number, len = 2) => String(Math.abs(n)).padStart(len, "0");
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  return (
+    `${toDayString(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}` +
+    `${sign}${pad(Math.trunc(offset / 60))}:${pad(offset % 60)}`
+  );
+}

@@ -19,7 +19,14 @@ const isOwnerScoped = (path?: string) =>
 
 /** Decides whether an error response means the session is over, and why. */
 export function sessionEndReason(status: number, message: string, path?: string): SessionEndReason | null {
-  if (isOwnerScoped(path)) return null;
+  if (isOwnerScoped(path)) {
+    // Only the session-token messages end the session here; "Invalid owner password." and
+    // "Owner password is required…" are about the second factor.
+    if (status !== 401) return null;
+    if (/token has expired/i.test(message)) return "expired";
+    if (/invalid token|authentication required/i.test(message)) return "invalid";
+    return null;
+  }
   if (status === 401) return /expired/i.test(message) ? "expired" : "invalid";
   // Wrong token type (e.g. an mfaToken used as a session token).
   if (status === 403 && /admin access required/i.test(message)) return "invalid";

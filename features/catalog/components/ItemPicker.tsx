@@ -163,8 +163,8 @@ export default function ItemPicker({ lines, onAdd }: ItemPickerProps) {
               key={p.id}
               title={p.name}
               subtitle={[p.brand?.name, p.sku].filter(Boolean).join(" · ")}
-              // Products have no list price; the cart shows the server price.
-              price="Priced in cart"
+              // What the POS charges (latest counter-sale price, else cost); the cart still prices on the server.
+              price={p.pos_unit_price !== null ? formatCurrency(p.pos_unit_price) : "Priced in cart"}
               meta={
                 <span className={cn("text-xs", out ? "font-medium text-red-600" : "text-stone-500")}>
                   {out ? "Out of stock" : `${p.current_stock} in stock`}

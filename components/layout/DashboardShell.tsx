@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { useOwnerPasswordIdleLock } from "@/features/income/useOwnerPasswordIdleLock";
 import { cn } from "@/lib/utils/format";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { sidebarCollapsedSet, toggleSidebar } from "@/store/slices/uiSlice";
@@ -19,6 +20,7 @@ export default function DashboardShell({ initialCollapsed, children }: { initial
   const dispatch = useAppDispatch();
   const stored = useAppSelector((s) => s.ui.sidebarCollapsed);
   const collapsed = stored ?? initialCollapsed;
+  useOwnerPasswordIdleLock();
 
   const setCollapsed = useCallback(
     (value: boolean) => {

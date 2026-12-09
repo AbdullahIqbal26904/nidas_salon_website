@@ -7,6 +7,12 @@ import ordersReducer from "@/features/orders/ordersSlice";
 import cartReducer from "@/features/orders/cartSlice";
 import bookingsReducer from "@/features/bookings/bookingsSlice";
 import bookingDraftReducer from "@/features/bookings/bookingDraftSlice";
+import dealsReducer from "@/features/deals/dealsSlice";
+import servicesReducer from "@/features/services/servicesSlice";
+import employeesReducer from "@/features/employees/employeesSlice";
+import incomeReducer from "@/features/income/incomeSlice";
+import expensesReducer from "@/features/expenses/expensesSlice";
+import productsReducer from "@/features/products/productsSlice";
 import uiReducer from "./slices/uiSlice";
 
 /** Each feature registers its slice here. */
@@ -20,6 +26,12 @@ const appReducer = combineReducers({
   cart: cartReducer,
   bookings: bookingsReducer,
   bookingDraft: bookingDraftReducer,
+  deals: dealsReducer,
+  services: servicesReducer,
+  employees: employeesReducer,
+  income: incomeReducer,
+  expenses: expensesReducer,
+  products: productsReducer,
 });
 
 export type RootState = ReturnType<typeof appReducer>;
@@ -40,7 +52,19 @@ const rootReducer = (state: RootState | undefined, action: UnknownAction): RootS
 export const makeStore = () =>
   configureStore({
     reducer: rootReducer,
-    devTools: process.env.NODE_ENV !== "production",
+    devTools: process.env.NODE_ENV !== "production" && {
+      // The owner password must never show up in logs or tooling.
+      actionSanitizer: <A,>(action: A): A =>
+        (action as { type?: string }).type === "income/ownerPasswordEntered"
+          ? ({ ...action, payload: "[redacted]" } as A)
+          : action,
+      stateSanitizer: <S,>(state: S): S => {
+        const s = state as RootState;
+        return s.income?.ownerPassword
+          ? ({ ...s, income: { ...s.income, ownerPassword: "[redacted]" } } as S)
+          : state;
+      },
+    },
   });
 
 export type AppStore = ReturnType<typeof makeStore>;

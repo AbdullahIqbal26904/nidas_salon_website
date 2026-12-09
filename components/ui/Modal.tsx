@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { cn } from "@/lib/utils/format";
 
 interface ModalProps {
@@ -14,17 +14,31 @@ interface ModalProps {
 
 const widths = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-3xl" };
 
+/** Stack of open dialog ids, so only the topmost one reacts to Escape (nested confirms). */
+const openModals: string[] = [];
+
 export default function Modal({ open, onClose, title, children, footer, size = "md" }: ModalProps) {
+  const id = useId();
+  // Latest handler without re-registering (callers often pass inline arrows).
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    openModals.push(id);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && openModals[openModals.length - 1] === id) closeRef.current();
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      openModals.splice(openModals.lastIndexOf(id), 1);
+      if (openModals.length === 0) document.body.style.overflow = "";
     };
-  }, [open, onClose]);
+  }, [open, id]);
 
   if (!open) return null;
 

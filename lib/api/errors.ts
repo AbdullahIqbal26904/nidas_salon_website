@@ -19,7 +19,8 @@ function normalizeFieldErrors(errors: RawFieldErrors | undefined) {
   if (Array.isArray(errors)) {
     for (const e of errors) {
       if (!e.message) continue;
-      const key = e.field ?? e.path;
+      // Some modules prefix fields with their request part ("body.cnic", "params.id").
+      const key = (e.field ?? e.path)?.replace(/^(body|params|query)\./, "");
       if (key) (fields[key] ??= []).push(e.message);
       else form.push(e.message);
     }

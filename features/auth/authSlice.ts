@@ -164,11 +164,5 @@ export default authSlice.reducer;
 export const selectAuth = (state: RootState) => state.auth;
 export const selectAdmin = (state: RootState) => state.auth.admin;
 
-/**
- * The owner is identified by email, not role (the backend checks
- * EXPENSE_TRACKER_OWNER_EMAIL). This only hides UI; the backend enforces access.
- */
-export const selectIsOwner = (state: RootState) => {
-  const ownerEmail = process.env.NEXT_PUBLIC_OWNER_EMAIL?.trim().toLowerCase();
-  return !!ownerEmail && state.auth.admin?.email.toLowerCase() === ownerEmail;
-};
+/** Hides owner-only UI. A missing `isOwner` (older sessions) means not the owner; the backend enforces it either way. */
+export const selectIsOwner = (state: RootState) => state.auth.admin?.isOwner === true;

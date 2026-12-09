@@ -1,11 +1,18 @@
 import {
   BagPlusIcon,
+  BanknoteIcon,
+  BoxIcon,
   CalendarIcon,
   CalendarPlusIcon,
+  ClockIcon,
   HomeIcon,
+  IdCardIcon,
   ReceiptIcon,
+  ScissorsIcon,
   ShieldIcon,
+  TagIcon,
   UsersIcon,
+  WalletIcon,
 } from "@/components/ui/icons";
 
 export const SIDEBAR_COOKIE = "sidebar_collapsed";
@@ -52,6 +59,28 @@ export const navigation: NavSection[] = [
   {
     title: "Clients",
     items: [{ label: "Customers", href: "/dashboard/customers", icon: UsersIcon }],
+  },
+  {
+    title: "Catalog",
+    items: [
+      { label: "Services", href: "/dashboard/services", icon: ScissorsIcon },
+      { label: "Deals", href: "/dashboard/deals", icon: TagIcon },
+      { label: "Products", href: "/dashboard/products", icon: BoxIcon },
+    ],
+  },
+  {
+    title: "Team",
+    items: [
+      { label: "Attendance", href: "/dashboard/attendance", icon: ClockIcon },
+      { label: "Employees", href: "/dashboard/employees", icon: IdCardIcon },
+    ],
+  },
+  {
+    title: "Finance",
+    items: [
+      { label: "Expenses", href: "/dashboard/expenses", icon: BanknoteIcon },
+      { label: "Income", href: "/dashboard/income", icon: WalletIcon, ownerOnly: true },
+    ],
   },
   { title: "Settings", items: [{ label: "Security", href: "/dashboard/settings/security", icon: ShieldIcon }] },
 ];
