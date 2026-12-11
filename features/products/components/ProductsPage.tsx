@@ -37,7 +37,8 @@ const TYPE_TABS: { value: ProductFilters["type"]; label: string }[] = [
   ...PRODUCT_TYPES.map((t) => ({ value: t.value, label: t.label })),
 ];
 
-export default function ProductsPage() {
+/** `initialLowStock` opens the low-stock report (e.g. from the Dashboard's "View all"). */
+export default function ProductsPage({ initialLowStock = false }: { initialLowStock?: boolean }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { filters, list, brands, lowStock, busyIds } = useAppSelector(selectProducts);
@@ -46,7 +47,7 @@ export default function ProductsPage() {
   const [stockFor, setStockFor] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [brandsOpen, setBrandsOpen] = useState(false);
-  const [lowOpen, setLowOpen] = useState(false);
+  const [lowOpen, setLowOpen] = useState(initialLowStock);
 
   const [input, setInput] = useState(filters.search);
   const debounced = useDebouncedValue(input, 300);

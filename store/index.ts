@@ -13,6 +13,7 @@ import employeesReducer from "@/features/employees/employeesSlice";
 import incomeReducer from "@/features/income/incomeSlice";
 import expensesReducer from "@/features/expenses/expensesSlice";
 import productsReducer from "@/features/products/productsSlice";
+import dashboardReducer from "@/features/dashboard/dashboardSlice";
 import uiReducer from "./slices/uiSlice";
 
 /** Each feature registers its slice here. */
@@ -32,6 +33,7 @@ const appReducer = combineReducers({
   income: incomeReducer,
   expenses: expensesReducer,
   products: productsReducer,
+  dashboard: dashboardReducer,
 });
 
 export type RootState = ReturnType<typeof appReducer>;

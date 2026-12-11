@@ -22,6 +22,10 @@ interface ReportRangeFilterProps {
   errors?: Partial<Record<"start_date" | "end_date", string>>;
   /** Shown when a drafted custom range is longer than LARGE_RANGE_DAYS. */
   largeRangeNote?: string;
+  /** Which presets to offer (default: all). "custom" is always kept. */
+  presets?: ReportPreset[];
+  /** Longest custom range the API accepts, in days. */
+  maxDays?: number;
 }
 
 const dateInput =
@@ -38,7 +42,10 @@ export default function ReportRangeFilter({
   loading,
   errors = {},
   largeRangeNote = "Long ranges can take a while to load.",
+  presets,
+  maxDays,
 }: ReportRangeFilterProps) {
+  const options = presets ? REPORT_PRESETS.filter((p) => p.value === "custom" || presets.includes(p.value)) : REPORT_PRESETS;
   const [customOpen, setCustomOpen] = useState(value.preset === "custom");
   const [draft, setDraft] = useState(() => {
     const resolved = resolveReportRange(value);
@@ -48,8 +55,10 @@ export default function ReportRangeFilter({
     };
   });
 
-  const draftValid = !!draft.from && !!draft.to && draft.from <= draft.to;
-  const draftDays = draftValid ? rangeDayCount({ preset: "custom", ...draft }) : 0;
+  const ordered = !!draft.from && !!draft.to && draft.from <= draft.to;
+  const draftDays = ordered ? rangeDayCount({ preset: "custom", ...draft }) : 0;
+  const tooLong = !!maxDays && draftDays > maxDays;
+  const draftValid = ordered && !tooLong;
   const draftApplied = value.preset === "custom" && value.from === draft.from && value.to === draft.to;
 
   function choose(preset: ReportPreset) {
@@ -76,7 +85,7 @@ export default function ReportRangeFilter({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <div role="radiogroup" aria-label="Date range" className="flex flex-wrap gap-1.5">
-          {REPORT_PRESETS.map((p) => (
+          {options.map((p) => (
             <button
               key={p.value}
               type="button"
@@ -123,11 +132,12 @@ export default function ReportRangeFilter({
         )}
       </div>
 
-      {customOpen && draft.from && draft.to && !draftValid && (
+      {customOpen && tooLong && <p className="text-xs text-red-600">Choose at most {maxDays} days.</p>}
+      {customOpen && draft.from && draft.to && !ordered && (
         <p className="text-xs text-red-600">The end date must be on or after the start date.</p>
       )}
       {serverError && <p className="text-xs text-red-600">{serverError}</p>}
-      {customOpen && draftDays > LARGE_RANGE_DAYS && (
+      {customOpen && !tooLong && draftDays > LARGE_RANGE_DAYS && (
         <p className="text-xs text-amber-700">
           That&apos;s {draftDays} days. {largeRangeNote}
         </p>
